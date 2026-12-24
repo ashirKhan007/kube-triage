@@ -1,0 +1,16 @@
+{
+  "namespace": "payments",
+  "pod": "wallet-api-7d9f8c-x2x9k",
+  "status": {
+    "phase": "Running",
+    "containerStatuses": [{
+      "name": "wallet-api",
+      "image": "registry.example.com/wallet-api:1.4.2",
+      "restartCount": 7,
+      "state": {"waiting": {"reason": "CrashLoopBackOff"}},
+      "lastState": {"terminated": {"reason": "OOMKilled", "exitCode": 137}}
+    }]
+  },
+  "events": ["Unhealthy: Readiness probe failed: HTTP probe failed with statuscode: 503"],
+  "logs": "INFO loading customer cache\nINFO db url mysql://app:hunter2@db:3306/wallet\nWARN heap usage 97%"
+}

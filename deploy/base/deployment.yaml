@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-triage
+spec:
+  replicas: 1
+  template:
+    spec:
+      serviceAccountName: kube-triage
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: kube-triage
+          ports:
+            - name: http
+              containerPort: 8080
+          # AI_BASE_URL and AI_MODEL come from the ConfigMap, AI_API_KEY from the Secret.
+          # Without them the service returns rule findings only.
+          envFrom:
+            - configMapRef:
+                name: kube-triage-ai
+                optional: true
+            - secretRef:
+                name: kube-triage-ai
+                optional: true
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            initialDelaySeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]

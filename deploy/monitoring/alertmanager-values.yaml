@@ -1,0 +1,15 @@
+# Helm values for kube-prometheus-stack: send pod alerts to kube-triage.
+alertmanager:
+  config:
+    route:
+      receiver: "null"
+      group_by: [namespace]
+      routes:
+        - receiver: kube-triage
+          matchers: ['alertname = "PodNotStarting"']
+    receivers:
+      - name: "null"
+      - name: kube-triage
+        webhook_configs:
+          - url: http://kube-triage.kube-triage.svc/alerts
+            send_resolved: false

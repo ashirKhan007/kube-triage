@@ -1,0 +1,46 @@
+# Needs the Prometheus Operator, for example from the kube-prometheus-stack chart
+# installed as release "monitoring" in namespace "monitoring".
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kube-triage
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [kube-triage]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kube-triage
+  endpoints:
+    - port: http
+      path: /metrics/
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kube-triage
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: kube-triage
+      rules:
+        - alert: PodNotStarting
+          expr: |
+            max by (namespace, pod) (
+              kube_pod_container_status_waiting_reason{reason=~"CrashLoopBackOff|ImagePullBackOff|CreateContainerConfigError"}
+            ) > 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} cannot start"
+        - alert: KubeTriageAIFailing
+          expr: increase(kube_triage_ai_calls_total{result="failed"}[15m]) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "AI summaries are failing. Rule findings still work."

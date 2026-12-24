@@ -1,0 +1,9 @@
+# A pod that fails on purpose. Use it to try the service in a real cluster.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-image
+spec:
+  containers:
+    - name: web
+      image: nginx:this-tag-does-not-exist

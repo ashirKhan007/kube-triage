@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-triage
+spec:
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+    spec:
+      containers:
+        - name: app
+          # Wait for the Key Vault secret instead of starting without it.
+          envFrom:
+            - configMapRef:
+                name: kube-triage-ai
+                optional: true
+            - secretRef:
+                name: kube-triage-ai
+          volumeMounts:
+            - name: key-vault
+              mountPath: /mnt/key-vault
+              readOnly: true
+      volumes:
+        - name: key-vault
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: kube-triage-ai
