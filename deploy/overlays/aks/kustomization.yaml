@@ -2,12 +2,12 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: kube-triage
 resources:
-  - ../../base
-  - secret-provider.yaml
+- ../../base
+- secret-provider.yaml
 patches:
-  - path: key-vault-patch.yaml
+- path: key-vault-patch.yaml
 # The CI pipeline updates this block after every build on main.
 images:
-  - name: kube-triage
-    newName: ghcr.io/ashirkhan007/kube-triage
-    newTag: latest
+- name: kube-triage
+  newName: ghcr.io/ashirkhan007/kube-triage
+  newTag: d011854de9f25a3398355e2f4110ebfbfa48cf3b
